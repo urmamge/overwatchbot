@@ -5,7 +5,7 @@ const { Client, GatewayIntentBits, SlashCommandBuilder, ApplicationIntegrationTy
 const { findPatchNotes, getLatestPatches, getHeroes, normalizeName, MONTHS_TO_SEARCH } = require('./patchnotes');
 const { buildPages, renderPage, buildTopHeroes, buildHeroStats, ROLE_NAMES } = require('./format');
 const { getMaps, findMap, getTopHeroes, getHeroStats, statsPageUrl, MODES, INPUT_NAMES, REGION_NAMES, MODE_NAMES, RANK_NAMES } = require('./stats');
-const { startAutopost, getAnnouncement, getSubscription, subscribe, unsubscribe } = require('./autopost');
+const { startAutopost, getAnnouncement, isDamaged, getSubscription, subscribe, unsubscribe } = require('./autopost');
 const TOKEN = process.env.DISCORD_TOKEN;
 
 
@@ -351,6 +351,10 @@ async function handleAutopost(interaction) {
     // A bot installed only to someone's account isn't in the server, so it can't post there
     if (!interaction.inCachedGuild()) {
         return interaction.reply({ content: 'Add the bot to this server first, then run /autopost again.', flags: MessageFlags.Ephemeral });
+    }
+
+    if (isDamaged()) {
+        return interaction.reply({ content: 'Auto-posting isn\'t working at the moment. Try again later.', flags: MessageFlags.Ephemeral });
     }
 
     const subcommand = interaction.options.getSubcommand();
