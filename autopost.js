@@ -13,10 +13,14 @@ const LOST_CHANNEL_ERRORS = new Set([10003, 50001]);
 
 // { lastPatchId, servers: { [guildId]: { channelId, roleId } } }
 let data = { lastPatchId: null, servers: {} };
+let damaged = false; // Saving over a damaged file would lose every server in it
 try {
     data = { ...data, ...JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')) };
 } catch (err) {
-    if (err.code !== 'ENOENT') console.error(`Couldn't read ${DATA_FILE}`, err);
+    if (err.code !== 'ENOENT') {
+        damaged = true;
+        console.error(`Couldn't read ${DATA_FILE}. Auto-posting is off until it's fixed and the bot is restarted`, err);
+    }
 }
 
 // Writes to a temporary file first so a crash mid-write can't leave the file half written
@@ -30,6 +34,7 @@ function getSubscription(guildId) {
 }
 
 function subscribe(guildId, channelId, roleId) {
+    if (damaged) throw new Error(`${DATA_FILE} is damaged`);
     data.servers[guildId] = { channelId, roleId };
     save();
 }
@@ -73,7 +78,7 @@ let checking = false;
 
 // Posts any patches released since the last check to every subscribed channel, oldest first
 async function checkForNewPatches(client) {
-    if (checking) return;
+    if (checking || damaged) return;
     checking = true;
 
     try {
@@ -87,8 +92,10 @@ async function checkForNewPatches(client) {
             return;
         }
 
+        // The last one posted isn't on the page after a new month starts or if Blizzard renames it.
+        // There's no telling which are new then, so only the newest is posted
         const lastIndex = patches.findIndex((patch) => patch.id === data.lastPatchId);
-        const newPatches = (lastIndex === -1 ? patches : patches.slice(0, lastIndex)).reverse();
+        const newPatches = patches.slice(0, lastIndex === -1 ? 1 : lastIndex).reverse();
 
         for (const patch of newPatches) {
             const announcement = await getAnnouncement(patch);

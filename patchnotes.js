@@ -33,7 +33,10 @@ async function getParsedPage(url, parse, maxAge = CACHE_MS) {
     if (!response.ok) throw new Error(`${url} returned ${response.status}`);
 
     const value = parse(await response.text());
-    cache.set(url, { value, at: Date.now() });
+    for (const [key, page] of cache) {
+        if (Date.now() - page.at >= page.maxAge) cache.delete(key);
+    }
+    cache.set(url, { value, at: Date.now(), maxAge });
     return value;
 }
 
@@ -229,9 +232,17 @@ function parseMonth(html) {
     const previous = $('.PatchNotesPaginationLink--prev').first();
     const year = previous.attr('data-year');
     const month = previous.attr('data-month');
+    const patches = $('.PatchNotes-patch').toArray().map((patchEl) => parsePatch($, patchEl));
+
+    // Patches from the same day all have the same id on the page, so the later ones get a number (oldest is last)
+    const seen = {};
+    for (const patch of patches.toReversed()) {
+        const count = seen[patch.id] = (seen[patch.id] ?? 0) + 1;
+        if (count > 1) patch.id += `-${count}`;
+    }
 
     return {
-        patches: $('.PatchNotes-patch').toArray().map((patchEl) => parsePatch($, patchEl)),
+        patches,
         previousUrl: year && month ? `${PATCH_NOTES_URL}live/${year}/${month.padStart(2, '0')}` : null
     };
 }
