@@ -1,6 +1,6 @@
 # Terms of Service
 
-Last updated: 18 October 2026
+Last updated: 22 December 2026
 
 These terms cover your use of Overwatch Bot ("the bot"), which is run by urmamge Productions (Matthew Hearst). By adding or using the bot, you agree to them. If you don't agree, please don't use the bot.
 
@@ -24,7 +24,7 @@ If you set up /autopost, you're responsible for the channel it posts in and the 
 
 The bot is provided "as is". It may go offline, change, or stop running at any time, with or without notice.
 
-Patch notes are copied from Blizzard's website automatically, so they may be incomplete, out of date or formatted wrongly. Check Blizzard's patch notes page if something looks off.
+Patch notes and hero stats are copied from Blizzard's website automatically, so they may be incomplete, out of date or formatted wrongly. Check Blizzard's own pages if something looks off.
 
 ## Liability
 
@@ -32,7 +32,7 @@ As far as the law allows, urmamge Productions isn't liable for any loss or damag
 
 ## Not affiliated with Blizzard
 
-The bot is fan-made and isn't affiliated with or endorsed by Blizzard Entertainment. Overwatch is a trademark of Blizzard Entertainment, Inc. Patch notes, hero names and images belong to Blizzard.
+The bot is fan-made and isn't affiliated with or endorsed by Blizzard Entertainment. Overwatch is a trademark of Blizzard Entertainment, Inc. Patch notes, hero stats, hero names and images belong to Blizzard.
 
 ## Losing access
 

@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: 18 October 2026
+Last updated: 22 December 2026
 
 This policy explains what information Overwatch Bot ("the bot") uses and what happens to it. The bot is run by urmamge Productions (Matthew Hearst). If you have a question, email contact@matthewhearst.com.
 
@@ -8,9 +8,11 @@ The latest version of this policy is at https://matthewhearst.com/bots/overwatch
 
 ## What the bot collects
 
-**When you use a command or press a button.** Discord sends the bot your Discord user ID, the ID of the server and channel you used it in, and the options you picked. The bot uses this only to send you a reply.
+**When you use a command or press a button.** Discord sends the bot your account details (like your user ID and username), the ID of the server and channel you used it in, and what you picked or typed. That includes half-typed hero, map and rank names, so it can suggest the rest. Apart from the next two things, the bot uses this only to send you a reply.
 
 **Multi-page replies.** When a reply has page buttons, the bot keeps your user ID and the reply's ID in memory for 15 minutes, so only you can turn the pages. After 15 minutes, or when the bot restarts, they're gone. They're never written to disk.
+
+**Waiting between commands.** The bot also keeps your user ID in memory for 3 seconds after you run a command, so nobody can run lots of them at once.
 
 **/autopost.** When someone with the Manage Server permission turns on /autopost, the bot saves the server's ID, the channel's ID, and the ID of the role to ping (if one was picked). It needs these to post new patch notes in the right place. They're kept until:
 
@@ -18,7 +20,9 @@ The latest version of this policy is at https://matthewhearst.com/bots/overwatch
 - the bot is removed from the server, or
 - the channel is deleted or the bot can no longer see it.
 
-**Error logs.** If something goes wrong, details of the error are written to the bot's log so it can be fixed. These can include a channel ID. They're only used for fixing problems.
+If the file they're saved in ever gets damaged, they stay in it until it's been fixed.
+
+**Error logs.** If something goes wrong, details of the error are written to the bot's log so it can be fixed. These can include a server, channel or role ID, or what was picked or typed in a command. They're only used for fixing problems.
 
 ## What the bot doesn't collect
 
@@ -28,11 +32,11 @@ The latest version of this policy is at https://matthewhearst.com/bots/overwatch
 
 ## Who it's shared with
 
-Nobody. The information above is never sold, rented or shared.
+Nobody. Nothing that says who you are is ever sold, rented or shared.
 
 The bot runs on Discord, so everything you do with it also goes through Discord. Discord's own privacy policy covers that: https://discord.com/privacy
 
-The bot downloads patch notes from Blizzard's website. It doesn't send Blizzard anything about you.
+The bot downloads patch notes and hero stats from Blizzard's website. For `/stats` it asks for the input, region, mode, map and rank you picked, but it doesn't tell Blizzard who's asking.
 
 ## Your choices
 
