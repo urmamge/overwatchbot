@@ -29,12 +29,15 @@ function save() {
     fs.renameSync(`${DATA_FILE}.tmp`, DATA_FILE);
 }
 
+function isDamaged() {
+    return damaged;
+}
+
 function getSubscription(guildId) {
     return data.servers[guildId] ?? null;
 }
 
 function subscribe(guildId, channelId, roleId) {
-    if (damaged) throw new Error(`${DATA_FILE} is damaged`);
     data.servers[guildId] = { channelId, roleId };
     save();
 }
@@ -117,4 +120,4 @@ function startAutopost(client) {
     setInterval(() => checkForNewPatches(client), CHECK_MS);
 }
 
-module.exports = { startAutopost, getAnnouncement, getSubscription, subscribe, unsubscribe };
+module.exports = { startAutopost, getAnnouncement, isDamaged, getSubscription, subscribe, unsubscribe };
