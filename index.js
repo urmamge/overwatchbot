@@ -18,6 +18,7 @@ const client = new Client({
 });
 
 const SESSION_MS = 15 * 60 * 1000; // Page buttons stop working after 15 minutes
+const COMMAND_WAIT_MS = 3000; // How long each person waits between commands
 const AUTOCOMPLETE_LIMIT = 25; // Discord shows at most 25 suggestions
 const POST_PERMISSIONS = ['ViewChannel', 'SendMessages', 'EmbedLinks']; // What the bot needs to post in a channel
 
@@ -174,6 +175,17 @@ const autopostCommand = new SlashCommandBuilder()
 
 // Page lists for replies with page buttons, keyed by the interaction id that made them
 const sessions = new Map();
+
+// The ids of people who ran a command in the last few seconds
+const waiting = new Set();
+
+// Commands can download pages from Blizzard's website, so nobody can run lots of them at once
+function mustWait(userId) {
+    if (waiting.has(userId)) return true;
+    waiting.add(userId);
+    setTimeout(() => waiting.delete(userId), COMMAND_WAIT_MS).unref();
+    return false;
+}
 
 // Describes what was searched for, e.g. "Stadium changes for Tank heroes"
 function describeQuery({ type, role, hero }) {
@@ -408,6 +420,10 @@ client.on('guildDelete', (guild) => unsubscribe(guild.id));
 
 client.on('interactionCreate', async (interaction) => {
     try {
+        if (interaction.isChatInputCommand() && mustWait(interaction.user.id)) {
+            return await interaction.reply({ content: 'Wait a few seconds before running another command.', flags: MessageFlags.Ephemeral });
+        }
+
         if (interaction.isAutocomplete() && interaction.commandName === 'patchnotes') await handleHeroAutocomplete(interaction);
         else if (interaction.isAutocomplete() && interaction.commandName === 'stats') await handleStatsAutocomplete(interaction);
         else if (interaction.isChatInputCommand() && interaction.commandName === 'stats') await handleStats(interaction);
@@ -425,8 +441,8 @@ client.on('interactionCreate', async (interaction) => {
         else if (interaction.isButton() && interaction.customId.startsWith('autopost:')) await handleAnnouncementButton(interaction);
     } catch (err) {
         console.error(err);
-        const what = interaction.commandName === 'stats' ? 'hero stats' : 'patch notes';
-        if (interaction.deferred) await interaction.editReply(`Failed to fetch the ${what}.`).catch(console.error);
+        const what = { stats: 'fetch the hero stats', autopost: 'change auto-posting' }[interaction.commandName] ?? 'fetch the patch notes';
+        if (interaction.deferred) await interaction.editReply(`Failed to ${what}.`).catch(console.error);
     }
 });
 
